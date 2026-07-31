@@ -1,0 +1,33 @@
+# Data (too large / private for git — use HF Hub or external storage)
+data/raw/
+data/interim/
+data/processed/
+*.mp4
+*.avi
+*.npy
+
+# Model artifacts
+models_store/
+*.h5
+*.keras
+*.pt
+*.ckpt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+logs/

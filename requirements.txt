@@ -1,0 +1,69 @@
+# =============================================================================
+# VERIFIED, PINNED dependency set for continu-signify.
+#
+# These exact versions were installed together and empirically confirmed to:
+#   - import cleanly (mediapipe.solutions.holistic, tensorflow, cv2)
+#   - actually build/compile/train the CNN+LSTM model (real .fit() call, not
+#     just an import check)
+#   - actually run MediaPipe Holistic landmark extraction on a real video file
+# in a fresh Python 3.12 virtual environment, on 2026-07-23.
+#
+# WHY SO SPECIFIC: as of this writing, mediapipe and tensorflow have a real,
+# actively-reported dependency conflict in the wider ecosystem (mediapipe
+# needs protobuf<5, recent tensorflow needs protobuf>=6; mediapipe's newer
+# releases also restructured away from the classic `mp.solutions` API some
+# tutorials still use). Confirmed via multiple open issues on
+# github.com/google-ai-edge/mediapipe (e.g. #6241, #6261, #5679). Installing
+# unpinned "latest" versions of these two libraries together is likely to
+# either fail to import or crash mediapipe's protobuf message handling.
+#
+# INSTALL ORDER MATTERS. Recommended:
+#   pip install --break-system-packages -r requirements.txt
+#   pip uninstall -y jax jaxlib   # <- see note below, required extra step
+#
+# WHY THE EXTRA UNINSTALL STEP: mediapipe's package metadata lists jax/jaxlib
+# as dependencies (used only by an audio-classification submodule under
+# mediapipe.tasks that this project does NOT use), but recent jax/jaxlib
+# releases require numpy>=2.0 / ml_dtypes>=0.5, which conflicts with the
+# numpy<2.0 that tensorflow 2.16.x requires. Removing jax/jaxlib after install
+# resolves this — mediapipe.solutions.holistic (what this project actually
+# uses) does not depend on them at runtime. Confirmed working in this sandbox.
+# =============================================================================
+
+# --- Core CV / ML (verified compatible trio) ---
+mediapipe==0.10.14
+tensorflow==2.16.1
+opencv-python==4.10.0.84
+numpy==1.26.4
+scipy==1.11.4
+protobuf==4.25.9
+
+scikit-learn>=1.4.0
+
+# Data handling
+pandas>=2.2.0
+pyyaml>=6.0.1
+huggingface_hub>=0.23.0
+datasets>=2.19.0
+
+# NLP (Stage B, optional seq2seq)
+transformers>=4.41.0
+sentencepiece>=0.2.0
+sacrebleu>=2.4.0        # BLEU scoring
+jiwer>=3.0.3            # WER scoring
+
+# Inference / TTS
+pyttsx3>=2.90
+
+# Visualization / evaluation
+matplotlib>=3.8.0
+seaborn>=0.13.2
+
+# Testing
+pytest>=8.2.0
+
+# NOTE: after `pip install -r requirements.txt`, run:
+#     pip uninstall -y jax jaxlib
+# then verify with:
+#     python3 -c "import mediapipe as mp; import tensorflow as tf; print(mp.solutions.holistic); print(tf.__version__)"
+# If that print succeeds with no traceback, your environment is correctly set up. 
