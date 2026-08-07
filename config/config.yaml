@@ -1,91 +1,69 @@
-# =============================================================================
-# continu-signify — central configuration
-# Every script reads paths/hyperparams from HERE, never hardcodes them.
-# This directly avoids the "hardcoded path collision" bug from the Signify
-# project (models saved under a path that clashed with the models/ package).
-# =============================================================================
-
-project:
-  name: "continu-signify"
-  seed: 42
-  sign_language: "ASL"          # change if you switch datasets (ISL, BSL, etc.)
-
-# -----------------------------------------------------------------------------
-# PATHS — all relative to project root. Resolved via src/utils/path_utils.py
-# -----------------------------------------------------------------------------
-paths:
-  raw_external_dir: "data/raw/external"
-  raw_self_collected_dir: "data/raw/self_collected"
-  landmarks_dir: "data/interim/landmarks"
-  processed_train_dir: "data/processed/train"
-  processed_val_dir: "data/processed/val"
-  processed_test_dir: "data/processed/test"
-  vocab_path: "data/vocab/gloss_vocab.json"
-
-  cnn_lstm_model_dir: "models_store/cnn_lstm"
-  gloss2text_model_dir: "models_store/gloss2text"
-
-  evaluation_dir: "evaluation"
-
-# -----------------------------------------------------------------------------
-# MEDIAPIPE / LANDMARK EXTRACTION
-# -----------------------------------------------------------------------------
+inference:
+  enable_tts: true
+  min_gloss_gap_frames: 10
+  prediction_confidence_threshold: 0.75
+  smoothing_window: 8
+  webcam_index: 0
 mediapipe:
-  use_holistic: true            # pose + hands + face, vs. hands-only
+  face_landmark_subset:
+  - 61
+  - 291
+  - 0
+  - 17
+  - 78
+  - 308
+  - 13
+  - 14
+  - 70
+  - 300
+  - 105
+  - 334
   min_detection_confidence: 0.5
   min_tracking_confidence: 0.5
-  # Landmark counts per MediaPipe Holistic (fixed by the library, documented here
-  # so downstream shape logic isn't a magic number scattered across files)
-  num_pose_landmarks: 33
-  num_hand_landmarks: 21          # per hand
   num_face_landmarks: 468
-  # Subset of face mesh points actually used (full 468 is overkill / slow).
-  # NOTE: verify these indices against the mediapipe version you install —
-  # I'm giving a commonly-used lip/eyebrow subset, but confirm before relying on it.
-  face_landmark_subset: [61, 291, 0, 17, 78, 308, 13, 14, 70, 300, 105, 334]
-
-# -----------------------------------------------------------------------------
-# SEQUENCE / FEATURE SETTINGS
-# -----------------------------------------------------------------------------
-sequence:
-  max_frames: 64                # pad/truncate every clip to this many frames
-  frame_sample_stride: 1        # set >1 to subsample long videos
-  normalize_wrist_relative: true
-  use_face_subset: true
-
-# -----------------------------------------------------------------------------
-# STAGE A — CNN + LSTM gloss recognition model
-# -----------------------------------------------------------------------------
+  num_hand_landmarks: 21
+  num_pose_landmarks: 33
+  use_holistic: true
 model_cnn_lstm:
-  cnn_filters: [64, 128]
-  cnn_kernel_size: 3
-  lstm_units: [128, 64]
-  bidirectional: true
-  dropout: 0.3
-  dense_units: 128
   batch_size: 16
+  bidirectional: true
+  cnn_filters:
+  - 64
+  - 128
+  cnn_kernel_size: 3
+  dense_units: 128
+  dropout: 0.3
+  early_stopping_patience: 8
   epochs: 60
   learning_rate: 0.001
-  early_stopping_patience: 8
-  use_ctc_loss: false           # true = variable-length gloss sequences (advanced)
-
-# -----------------------------------------------------------------------------
-# STAGE B — NLP: gloss sequence -> English
-# -----------------------------------------------------------------------------
+  lstm_units:
+  - 128
+  - 64
+  use_ctc_loss: false
 nlp:
-  use_rule_based_first: true       # baseline: grammar_rules.py
-  enable_seq2seq: false            # flip on only once you have paired gloss->English data
-  seq2seq_base_model: "t5-small"   # only used if enable_seq2seq: true
-  seq2seq_epochs: 10
+  enable_seq2seq: false
+  seq2seq_base_model: t5-small
   seq2seq_batch_size: 8
+  seq2seq_epochs: 10
   seq2seq_learning_rate: 0.0003
-
-# -----------------------------------------------------------------------------
-# INFERENCE / REAL-TIME
-# -----------------------------------------------------------------------------
-inference:
-  webcam_index: 0
-  prediction_confidence_threshold: 0.6
-  smoothing_window: 5            # frames used for majority-vote smoothing
-  min_gloss_gap_frames: 10       # avoid double-firing the same gloss
-  enable_tts: true
+  use_rule_based_first: true
+paths:
+  cnn_lstm_model_dir: models_store/cnn_lstm
+  evaluation_dir: evaluation
+  gloss2text_model_dir: models_store/gloss2text
+  landmarks_dir: data/interim/landmarks
+  processed_test_dir: data/processed/test
+  processed_train_dir: data/processed/train
+  processed_val_dir: data/processed/val
+  raw_external_dir: data/raw/external
+  raw_self_collected_dir: data/raw/self_collected
+  vocab_path: data/vocab/gloss_vocab.json
+project:
+  name: continu-signify
+  seed: 42
+  sign_language: ASL
+sequence:
+  frame_sample_stride: 1
+  max_frames: 64
+  normalize_wrist_relative: true
+  use_face_subset: true

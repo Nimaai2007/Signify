@@ -1,0 +1,407 @@
+/* =============================================================================
+   Signify — Liquid Glassmorphism Core Design Stylesheet
+   Follows 2025/2026 Material Realism, Specular Edge-Refraction and Semantic UI
+   ============================================================================= */
+
+/* Base font and smooth animations */
+html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+}
+
+/* -----------------------------------------------------------------------------
+   BACKGROUND: Animated Organic Mesh Aurora Background
+   Uses high-blur floating gradient orbs that simulate slow fluid motion.
+   Never place glass over a flat single color — the blur needs details to refract!
+   ----------------------------------------------------------------------------- */
+.background-aurora {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+    background-color: #080b13; /* deep obsidian base */
+    pointer-events: none;
+}
+
+.aurora-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.28;
+    mix-blend-mode: screen;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+/* Violet-indigo glowing fluid orb */
+.orb-1 {
+    top: -10%;
+    left: 10%;
+    width: 55vw;
+    height: 55vw;
+    background: radial-gradient(circle, #4f46e5 0%, rgba(79, 70, 229, 0) 70%);
+    animation: float-slow-1 25s infinite alternate;
+}
+
+/* Fuchsia-purple secondary orb */
+.orb-2 {
+    bottom: -15%;
+    right: 5%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, #9333ea 0%, rgba(147, 51, 234, 0) 70%);
+    animation: float-slow-2 30s infinite alternate;
+}
+
+/* Neon-teal tertiary highlight orb */
+.orb-3 {
+    top: 30%;
+    right: 25%;
+    width: 45vw;
+    height: 45vw;
+    background: radial-gradient(circle, #0d9488 0%, rgba(13, 148, 136, 0) 70%);
+    animation: float-slow-3 22s infinite alternate;
+}
+
+/* Background floating animations */
+@keyframes float-slow-1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(8%, 12%) scale(1.15); }
+}
+
+@keyframes float-slow-2 {
+    0% { transform: translate(0, 0) scale(1.1); }
+    100% { transform: translate(-10%, -8%) scale(0.9); }
+}
+
+@keyframes float-slow-3 {
+    0% { transform: translate(0, 0) scale(0.95); }
+    100% { transform: translate(12%, -15%) scale(1.2); }
+}
+
+
+/* -----------------------------------------------------------------------------
+   HEAVY LIQUID GLASS PANEL (Glassmorphism Core)
+   Engineered with micro-level details:
+     - 28px blur for a deep frosted liquid dispersion
+     - 190% saturation boost to pull background colors through beautifully
+     - 1px crisp translucent white border for high-contrast edge definition
+     - Double-layer box-shadow (top white highlight, bottom deep shadow)
+   ----------------------------------------------------------------------------- */
+.liquid-glass-card {
+    position: relative;
+    background: rgba(15, 23, 42, 0.45); /* Obsidian glass base */
+    backdrop-filter: blur(28px) saturate(190%) brightness(105%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(105%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    box-shadow:
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), /* Specular upper rim highlight */
+        inset 0 -1px 2px 0 rgba(0, 0, 0, 0.2),       /* Grounding shadow contraction */
+        0 16px 48px -12px rgba(0, 0, 0, 0.5);       /* Heavy volumetric lift shadow */
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.4s ease,
+                box-shadow 0.4s ease;
+}
+
+/* Hover highlights for active card interaction */
+.liquid-glass-card:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+        inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 2px 0 rgba(0, 0, 0, 0.15),
+        0 20px 56px -10px rgba(0, 0, 0, 0.65);
+}
+
+/* Convex specular glare element to simulate glass thickness */
+.specular-glare {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    z-index: 1;
+}
+
+
+/* -----------------------------------------------------------------------------
+   GLASS PILLS & CAPSULES (Smaller visual indicators)
+   ----------------------------------------------------------------------------- */
+.glass-pill {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+    color: #cbd5e1;
+}
+
+
+/* -----------------------------------------------------------------------------
+   SEMANTIC CONTROL BUTTONS & CONTROLS
+   Uses UI standard semantic colors (Mint/Emerald green, Red/Rose, Yellow, Blue/Indigo)
+   ----------------------------------------------------------------------------- */
+
+/* Generic glass button baseline */
+.liquid-glass-btn {
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.liquid-glass-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Primary/Start action (Pulsing Emerald / Mint Green) */
+#btn-camera-toggle {
+    background: rgba(16, 185, 129, 0.15); /* Translucent Mint */
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+#btn-camera-toggle:hover {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: rgba(52, 211, 153, 0.6);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    transform: translateY(-1.5px);
+}
+#btn-camera-toggle.active {
+    background: rgba(244, 63, 94, 0.15); /* Translucent Rose/Red */
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fecdd3;
+    box-shadow: 0 4px 12px rgba(244, 63, 94, 0.1);
+}
+#btn-camera-toggle.active:hover {
+    background: rgba(244, 63, 94, 0.28);
+    border-color: rgba(244, 63, 94, 0.6);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(244, 63, 94, 0.25);
+}
+
+/* Secondary Button (Neutral Glass) */
+#btn-overlay-toggle, #btn-copy {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+}
+#btn-overlay-toggle:hover:not(:disabled), #btn-copy:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    transform: translateY(-1.5px);
+}
+#btn-overlay-toggle.active {
+    background: rgba(6, 182, 212, 0.15); /* Cyan highlight */
+    border-color: rgba(6, 182, 212, 0.45);
+    color: #cffafe;
+}
+
+/* Simulation Add manual Button */
+#btn-manual-add {
+    background: rgba(99, 102, 241, 0.12); /* indigo */
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #c7d2fe;
+}
+#btn-manual-add:hover {
+    background: rgba(99, 102, 241, 0.25);
+    border-color: rgba(99, 102, 241, 0.5);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Glass inputs */
+.liquid-glass-input {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+.liquid-glass-input:focus {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: rgba(129, 140, 248, 0.5);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 12px rgba(129, 140, 248, 0.2);
+}
+
+
+/* -----------------------------------------------------------------------------
+   SLIDERS: Glass Slider Styling
+   ----------------------------------------------------------------------------- */
+.glass-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    outline: none;
+    transition: background 0.3s;
+}
+
+.glass-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #f59e0b; /* Amber standard styling */
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.glass-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #fbbf24;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
+}
+
+.glass-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #f59e0b;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.glass-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    background: #fbbf24;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
+}
+
+
+/* -----------------------------------------------------------------------------
+   GLOSS TAGS & ACTIVE ELEMENTS
+   ----------------------------------------------------------------------------- */
+.gloss-chip {
+    background: rgba(99, 102, 241, 0.12); /* indigo base */
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    color: #e0e7ff;
+    padding: 0.35rem 0.8rem;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 4px 10px rgba(99, 102, 241, 0.15);
+    animation: zoom-in-gently 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.3s ease;
+}
+
+.gloss-chip:hover {
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.6);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+    transform: translateY(-1px);
+}
+
+@keyframes zoom-in-gently {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+
+/* Glossary Simulator Catalog Buttons */
+.catalog-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.catalog-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+}
+
+.catalog-btn:active {
+    transform: scale(0.95);
+}
+
+
+/* -----------------------------------------------------------------------------
+   ACCESSIBILITY FALLBACKS & SCROLLBARS
+   ----------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass-card {
+        background: rgba(15, 23, 42, 0.95); /* Nearly solid slate to preserve contrast */
+    }
+    .liquid-glass-btn {
+        background: rgba(24, 34, 54, 0.95);
+    }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.15);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+
+/* -----------------------------------------------------------------------------
+   TOAST NOTIFICATIONS
+   ----------------------------------------------------------------------------- */
+.toast {
+    background: rgba(17, 25, 40, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    animation: slide-in-bottom 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slide-in-bottom {
+    0% { transform: translateY(100%) scale(0.9); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+
+/* -----------------------------------------------------------------------------
+   HOLOGRAPHIC CAMERA OUTLINES & UTILITIES
+   ----------------------------------------------------------------------------- */
+#camera-overlay-guidelines {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, rgba(0, 0, 0, 0) 80%);
+}
+
+#system-logs-terminal {
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.4);
+}

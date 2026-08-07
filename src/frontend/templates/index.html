@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signify — Continuous SLR & Translation Dashboard</title>
+    <!-- Tailwind CSS CDN for grid & layouts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        glasswhite: 'rgba(255, 255, 255, 0.08)',
+                        glassborder: 'rgba(255, 255, 255, 0.22)',
+                        neonmint: '#34d399',
+                        neoncyan: '#06b6d4',
+                        neonrose: '#f43f5e',
+                        neonamber: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Plus Jakarta Sans for UI, JetBrains Mono for system log/code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for beautiful standard UI icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- MediaPipe CDNs for Real-time Browser-side landmark tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <!-- Custom stylesheet for heavy liquid glass and background animations -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bg-[#0b0f19] text-slate-100 font-sans min-h-screen relative overflow-x-hidden antialiased">
+
+    <!-- Animated Organic Mesh Aurora Background -->
+    <div class="background-aurora">
+        <div class="aurora-orb orb-1"></div>
+        <div class="aurora-orb orb-2"></div>
+        <div class="aurora-orb orb-3"></div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="relative z-10 max-w-[1600px] mx-auto px-4 py-6 md:px-8 md:py-8 flex flex-col min-h-screen gap-6">
+
+        <!-- Header Panel (Heavy Liquid Glass) -->
+        <header class="liquid-glass-card p-5 md:p-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <div class="p-3 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 text-white shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="hand" class="w-8 h-8 animate-pulse"></i>
+                    </div>
+                    <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-neonmint rounded-full border-2 border-[#0f172a] animate-ping"></div>
+                    <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-neonmint rounded-full border-2 border-[#0f172a]"></div>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent">
+                        Signify
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-400 font-medium">
+                        Continuous Sign Language Recognition & Translation System
+                    </p>
+                </div>
+            </div>
+
+            <!-- Diagnostics Bar -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium">
+                <div class="glass-pill flex items-center gap-2 px-3 py-1.5">
+                    <span class="w-2 h-2 rounded-full bg-neonmint shadow-md shadow-neonmint"></span>
+                    <span class="text-slate-300">SERVER:</span>
+                    <span class="text-neonmint font-bold" id="status-server">ONLINE</span>
+                </div>
+                <div class="glass-pill flex items-center gap-2 px-3 py-1.5">
+                    <i data-lucide="cpu" class="w-4 h-4 text-slate-400"></i>
+                    <span class="text-slate-300">ENGINE:</span>
+                    <span class="text-indigo-300 font-mono" id="status-engine">TF + MediaPipe</span>
+                </div>
+                <div class="glass-pill flex items-center gap-2 px-3 py-1.5">
+                    <i data-lucide="activity" class="w-4 h-4 text-slate-400"></i>
+                    <span class="text-slate-300">FPS:</span>
+                    <span class="text-emerald-400 font-mono" id="status-fps">30.0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Side: Live Webcam Feed & Camera Controls (7 Cols on large screen) -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+
+                <!-- Camera Container Card -->
+                <div class="liquid-glass-card overflow-hidden flex flex-col relative group">
+                    <!-- Edge Glow Effect -->
+                    <div class="absolute inset-0 border border-transparent group-hover:border-white/10 transition-colors pointer-events-none rounded-[20px] z-20"></div>
+
+                    <!-- Top Ribbon -->
+                    <div class="flex items-center justify-between px-5 py-3.5 border-b border-glassborder bg-white/5">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="video" class="w-4 h-4 text-neonrose" id="camera-status-icon"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Live Camera Feed</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono bg-neonrose/20 text-neonrose px-2 py-0.5 rounded-full border border-neonrose/30 animate-pulse" id="camera-rec-tag">OFFLINE</span>
+                        </div>
+                    </div>
+
+                    <!-- Video Frame Screen -->
+                    <div class="relative bg-slate-950/80 aspect-[16/9] w-full flex items-center justify-center overflow-hidden">
+                        <!-- Webcam Video Node (Hidden by default, used for MediaPipe processing) -->
+                        <video id="webcam" autoplay playsinline muted class="hidden"></video>
+
+                        <!-- Mirrored Output Canvas (Rendered client-side with skeleton highlights) -->
+                        <canvas id="output-canvas" class="w-full h-full object-cover scale-x-[-1]"></canvas>
+
+                        <!-- Empty Placeholder Cover -->
+                        <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-950/90 to-[#0e1322] z-10 transition-opacity duration-300">
+                            <div class="p-4 rounded-full bg-slate-900/60 border border-white/5 mb-4 shadow-xl">
+                                <i data-lucide="video-off" class="w-12 h-12 text-slate-500"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-300">Camera is Offline</h3>
+                            <p class="text-xs text-slate-500 max-w-sm text-center mt-1 px-4">
+                                Click the "Start Camera" button below to enable real-time landmark tracking and sequence sign language translation.
+                            </p>
+                        </div>
+
+                        <!-- Calibration / Face Target overlay guides -->
+                        <div id="camera-overlay-guidelines" class="absolute inset-0 pointer-events-none border border-white/5 z-0 flex items-center justify-center opacity-40 transition-opacity">
+                            <div class="w-1/2 h-2/3 border border-dashed border-indigo-500/40 rounded-full flex items-center justify-center">
+                                <div class="w-5/6 h-5/6 border border-dashed border-emerald-500/20 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Action Controls -->
+                    <div class="p-4 bg-white/5 border-t border-glassborder flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <button id="btn-camera-toggle" class="liquid-glass-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all duration-300 shadow-md shadow-indigo-600/10">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                                <span>Start Camera</span>
+                            </button>
+                            <button id="btn-overlay-toggle" class="liquid-glass-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white transition-all duration-300 border border-white/5" disabled>
+                                <i data-lucide="sparkles" class="w-4 h-4 text-neoncyan"></i>
+                                <span>Skeletal Overlay</span>
+                            </button>
+                        </div>
+                        <div class="text-xs text-slate-400 font-mono flex items-center gap-1.5" id="inference-time-container">
+                            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                            <span>Inference: <strong class="text-slate-200" id="stat-latency">-- ms</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation & Dev Keyboard -->
+                <div class="liquid-glass-card p-5 flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-glassborder pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="keyboard" class="w-4 h-4 text-neoncyan"></i>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">Interactive Sign Simulator</h3>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-medium">Click to feed virtual glosses into translation pipeline</span>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            No webcam or physical gestures? Test the rule-based grammar translation layer immediately by clicking active ASL sign glosses below to simulate real-time video clips:
+                        </p>
+
+                        <!-- Glossary Tags Grid -->
+                        <div class="flex flex-wrap gap-2 max-h-[140px] overflow-y-auto pr-1" id="gloss-catalog-grid">
+                            <!-- Populated dynamically via javascript -->
+                            <div class="text-xs text-slate-500 italic py-2">Loading interactive vocabulary...</div>
+                        </div>
+
+                        <!-- Manual entry support -->
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="text" id="manual-gloss-input" placeholder="Type custom gloss (e.g. TOMORROW)..." class="liquid-glass-input flex-1 px-4 py-2 text-sm rounded-xl font-bold uppercase tracking-wider text-white border border-glassborder bg-white/5 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition-all placeholder:text-slate-500">
+                            <button id="btn-manual-add" class="liquid-glass-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/15 text-white flex items-center gap-1.5 transition-all">
+                                <i data-lucide="plus" class="w-4 h-4 text-indigo-400"></i>
+                                <span>Add</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Side: Translation, Controls, and Settings (5 Cols) -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+
+                <!-- Real-time Translation Core -->
+                <div class="liquid-glass-card p-5 md:p-6 flex flex-col gap-5 relative overflow-hidden">
+                    <!-- Glass Specular Highlight Sheen effect -->
+                    <div class="specular-glare"></div>
+
+                    <!-- Header -->
+                    <div class="flex items-center justify-between border-b border-glassborder pb-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="languages" class="w-4 h-4 text-indigo-400"></i>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">Translation Pipeline</h3>
+                        </div>
+                        <span class="text-[10px] font-mono bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/20">Stage A & B</span>
+                    </div>
+
+                    <!-- Detected Gloss Segment (Stage A Output) -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Detected Glosses (Stage A):</span>
+                            <span class="text-[10px] font-mono text-slate-500" id="gloss-count-tag">0 tokens</span>
+                        </div>
+                        <div id="gloss-sequence-box" class="min-h-[70px] max-h-[110px] overflow-y-auto p-3.5 rounded-xl border border-glassborder/50 bg-slate-950/50 flex flex-wrap gap-2 items-center transition-all">
+                            <!-- Populated with beautiful glowing tags -->
+                            <div class="text-xs text-slate-500 italic py-2 w-full text-center" id="empty-gloss-placeholder">
+                                Waiting for signs... (Webcam or Simulator)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- English Translation (Stage B Output) -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Grammatical English (Stage B):</span>
+                            <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/20" id="rule-badge">Rules Active</span>
+                        </div>
+                        <div class="p-4 rounded-xl border border-glassborder/50 bg-indigo-950/20 min-h-[90px] flex items-center relative group">
+                            <!-- Background glow for premium effect -->
+                            <div class="absolute inset-0 bg-indigo-500/2 rounded-xl blur-lg pointer-events-none group-hover:bg-indigo-500/4 transition-colors"></div>
+
+                            <p id="english-output" class="text-lg md:text-xl font-bold text-white tracking-wide leading-relaxed w-full placeholder-style italic text-slate-400">
+                                Sign language translation will appear here...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center gap-2 pt-2">
+                        <button id="btn-speak" class="liquid-glass-btn flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600/30 hover:bg-indigo-600/45 border border-indigo-500/25 transition-all shadow-lg shadow-indigo-600/5" disabled>
+                            <i data-lucide="volume-2" class="w-4 h-4 text-indigo-400"></i>
+                            <span>Speak Out</span>
+                        </button>
+                        <button id="btn-copy" class="liquid-glass-btn flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-slate-300 hover:text-white border border-white/5 hover:bg-white/5 transition-all" disabled>
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copy Text</span>
+                        </button>
+                        <button id="btn-clear" class="liquid-glass-btn px-4 py-3 rounded-xl text-sm font-bold text-neonrose/80 hover:text-neonrose hover:bg-neonrose/10 border border-transparent hover:border-neonrose/20 transition-all flex items-center justify-center" title="Clear translation">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Parameters & Configurations Card -->
+                <div class="liquid-glass-card p-5 md:p-6 flex flex-col gap-5">
+                    <div class="flex items-center gap-2.5 border-b border-glassborder pb-3.5">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-neonamber"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">System Parameters</h3>
+                    </div>
+
+                    <div class="flex flex-col gap-4">
+                        <!-- Confidence Threshold Slider -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300 font-semibold flex items-center gap-1">
+                                    Prediction Confidence Limit
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-500 cursor-help" title="Minimum softmax probability required to register a gesture."></i>
+                                </span>
+                                <span class="text-neonamber font-mono font-bold" id="val-confidence">0.60</span>
+                            </div>
+                            <input type="range" id="input-confidence" min="0.30" max="0.95" step="0.05" value="0.60" class="glass-slider">
+                        </div>
+
+                        <!-- Temporal Smoothing Window -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300 font-semibold flex items-center gap-1">
+                                    Smoothing Window Frame Size
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-500 cursor-help" title="Number of continuous prediction frames used for majority-vote smoothing."></i>
+                                </span>
+                                <span class="text-neonamber font-mono font-bold" id="val-smoothing">5 frames</span>
+                            </div>
+                            <input type="range" id="input-smoothing" min="2" max="15" step="1" value="5" class="glass-slider">
+                        </div>
+
+                        <!-- Minimum Gloss Gap -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300 font-semibold flex items-center gap-1">
+                                    Min Inter-Gloss Frame Gap
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-500 cursor-help" title="Frames required before repeating the same sign, avoiding double fires."></i>
+                                </span>
+                                <span class="text-neonamber font-mono font-bold" id="val-gap">10 frames</span>
+                            </div>
+                            <input type="range" id="input-gap" min="5" max="30" step="1" value="10" class="glass-slider">
+                        </div>
+
+                        <hr class="border-glassborder my-1">
+
+                        <!-- Mode & TTS Toggles -->
+                        <div class="flex flex-col gap-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="volume-1" class="w-4 h-4 text-indigo-400"></i>
+                                    Auto Text-to-Speech (TTS)
+                                </span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="toggle-auto-tts" class="sr-only peer" checked>
+                                    <div class="w-10 h-6 bg-slate-900/80 rounded-full peer peer-focus:ring-1 peer-focus:ring-indigo-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white border border-glassborder/50"></div>
+                                </label>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="brain" class="w-4 h-4 text-neoncyan"></i>
+                                    Neural Seq2Seq (T5-Small)
+                                </span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="toggle-seq2seq" class="sr-only peer">
+                                    <div class="w-10 h-6 bg-slate-900/80 rounded-full peer peer-focus:ring-1 peer-focus:ring-indigo-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white border border-glassborder/50"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Metrics & System Diagnostics -->
+                <div class="liquid-glass-card p-5 flex flex-col gap-4">
+                    <div class="flex items-center gap-2.5 border-b border-glassborder pb-3">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-neonmint"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">Diagnostics & System Logs</h3>
+                    </div>
+
+                    <!-- Simulated graph & checklist -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Left panel: live stats -->
+                        <div class="flex flex-col gap-2 text-xs">
+                            <div class="flex justify-between border-b border-white/5 pb-1">
+                                <span class="text-slate-400 font-medium">Model Loaded:</span>
+                                <span class="font-bold font-mono text-neonamber" id="diag-model-loaded">NO_WEIGHTS</span>
+                            </div>
+                            <div class="flex justify-between border-b border-white/5 pb-1">
+                                <span class="text-slate-400 font-medium">Backend Sync:</span>
+                                <span class="font-bold font-mono text-neonmint" id="diag-backend">SYNCED</span>
+                            </div>
+                            <div class="flex justify-between border-b border-white/5 pb-1">
+                                <span class="text-slate-400 font-medium">Webcam Driver:</span>
+                                <span class="font-bold font-mono text-slate-300" id="diag-cam-driver">HTML5 API</span>
+                            </div>
+                            <div class="flex justify-between pb-1">
+                                <span class="text-slate-400 font-medium">CPU Latency:</span>
+                                <span class="font-bold font-mono text-indigo-300" id="diag-cpu-latency">32 ms</span>
+                            </div>
+                        </div>
+
+                        <!-- Right panel: confidence plot -->
+                        <div class="h-24 bg-slate-950/60 border border-glassborder/40 rounded-xl overflow-hidden relative p-1.5 flex flex-col justify-between">
+                            <div class="text-[9px] font-mono font-bold text-slate-500 uppercase tracking-widest absolute top-1 left-2">Confidence Trend</div>
+                            <!-- Canvas Chart -->
+                            <canvas id="confidence-chart" class="w-full h-full mt-2.5"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Scrolling log output -->
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">Console / Telemetry Output:</span>
+                        <div id="system-logs-terminal" class="bg-slate-950/90 border border-glassborder/50 rounded-xl p-3 h-28 overflow-y-auto text-[10px] font-mono text-slate-300 leading-relaxed space-y-1 scrollbar-thin scrollbar-thumb-white/10">
+                            <!-- Populated with beautiful log events -->
+                            <div class="text-slate-500">&gt; Initializing Signify dashboard subsystems...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Footer glass footer -->
+        <footer class="liquid-glass-card mt-auto py-4 px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-400 font-medium">
+            <div class="flex items-center gap-1">
+                <span>© 2026</span>
+                <span class="text-white font-bold">Signify Team</span>
+                <span class="text-slate-600">|</span>
+                <span>Designed for Real-Time ASL/ISL Continuous Recognition</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-300 transition-colors flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    MediaPipe
+                </a>
+                <a href="https://tensorflow.org" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-300 transition-colors flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    TensorFlow
+                </a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Notification popups -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Custom app logic scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

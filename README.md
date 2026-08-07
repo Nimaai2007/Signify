@@ -15,14 +15,35 @@ Continuous sign language recognition and translation system. Takes webcam or vid
 3. **Grammar / translation layer** — A rule-based system converts recognized gloss sequences into grammatical English (Stage B: Sign Language Translation, evaluated via BLEU). An optional fine-tuned T5-small seq2seq model can replace the rule-based layer if paired gloss↔English training data is available.
 4. **Text-to-speech** — The final English output is converted to speech.
 
-**Design notes worth knowing:**
-- There is currently no production-grade pretrained ISL recognition model publicly available in verified working condition — this system is built around that limitation rather than assuming one exists.
-- Inference uses a sliding-window approach as a practical approximation of true CTC-based streaming recognition; this is a known tradeoff, not true streaming.
-- The seq2seq (T5-small) translation layer is a stretch goal — it only outperforms the rule-based grammar layer if trained on real, sufficiently large paired gloss/English data.
+---
+
+## Interactive Local Web Interface (Frontend Dashboard)
+
+A breathtaking **localhost web frontend dashboard** is included to run, visualize, and interact with the pipeline in real time. It features a modern, ultra-realistic **heavy liquid glass design (glassmorphism)** following Apple's WWDC 2025/2026 design language, loaded with depth, specular rim reflections, and interactive widgets.
+
+### Features
+*   **Zero-Latency Skeletal Overlay:** Accesses your webcam using browser HTML5 APIs, runs client-side MediaPipe joint tracking, and draws an interactive, glowing neon-green/cyan holographic skeletal overlay on top of the mirrored video stream.
+*   **Heavy Liquid Glass Panels:** Beautifully frosted dark glass panels rendered over an organic, slow-animated gradient aurora background (`#4f46e5` to `#9333ea` to `#0d9488`), with high text-contrast and `@supports` fallbacks for older browsers.
+*   **Interactive Sign Language Simulator:** Clicking standard glossary tags (such as `HELLO`, `ME`, `TOMORROW`, `WANT`, `STORE`, `THANK YOU`) allows you to simulate sign language classification instantly, feeding clips into the translation engine to view rule reorderings in real time.
+*   **Live Parameter Control:** Sliders to configure prediction confidence limit, temporal smoothing window frame size, and min gloss gap. Switch seamlessly between rule-based grammar and neural seq2seq (T5-Small) modes.
+*   **Console Logging & Diagnostics:** A live scrolling diagnostic terminal and animated confidence trend chart showing pipeline latency, FPS, and model telemetry.
+*   **Integrated Speech Synthesis:** Local high-quality text-to-speech (TTS) that vocalizes English translations automatically.
+
+### Running the Frontend
+To launch the interactive local frontend, run:
+
+```bash
+bash scripts/run_frontend.sh
+```
+
+Then open your browser and navigate to:
+**[http://localhost:5000](http://localhost:5000)**
+
+---
 
 ## Requirements
 
-- Python 3.9–3.11 (verify against your actual `python_requires` / CI config)
+- Python 3.9–3.12 (verify against your actual `python_requires` / CI config)
 - A working webcam (for live inference) or video files (for offline inference)
 
 ### Verified dependency versions
@@ -36,6 +57,8 @@ opencv-python==4.10.0.84
 numpy==1.26.4
 scipy==1.11.4
 protobuf==4.25.9
+flask==3.1.3
+pyyaml==6.0.1
 ```
 
 **I'm not fully certain these are the final pins used in your shipped repo** — verify against your actual `requirements.txt` before publishing this README.
